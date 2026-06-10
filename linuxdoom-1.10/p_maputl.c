@@ -600,6 +600,11 @@ PIT_AddLineIntercepts (line_t* ld)
     }
     
 	
+    // don't overflow the intercepts buffer
+    // (vanilla wrote past the array: the "all-ghosts" bug)
+    if (intercept_p - intercepts >= MAXINTERCEPTS)
+	return true;	// continue, but can't store any more
+
     intercept_p->frac = frac;
     intercept_p->isaline = true;
     intercept_p->d.line = ld;
@@ -664,6 +669,10 @@ boolean PIT_AddThingIntercepts (mobj_t* thing)
 
     if (frac < 0)
 	return true;		// behind source
+
+    // don't overflow the intercepts buffer
+    if (intercept_p - intercepts >= MAXINTERCEPTS)
+	return true;		// keep going, but can't store any more
 
     intercept_p->frac = frac;
     intercept_p->isaline = false;

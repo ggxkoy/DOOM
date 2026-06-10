@@ -1281,7 +1281,13 @@ void G_DoSaveGame (void)
 	sprintf (name,SAVEGAMENAME"%d.dsg",savegameslot); 
     description = savedescription; 
 	 
-    save_p = savebuffer = screens[1]+0x4000; 
+    // Use a dedicated buffer: the old screens[1]+0x4000 trick leaves
+    // only 0xba00 bytes before the screen buffer ends, far less than
+    // SAVEGAMESIZE, so larger saves trashed unrelated memory.
+    savebuffer = malloc (SAVEGAMESIZE);
+    if (!savebuffer)
+	I_Error ("G_DoSaveGame: couldn't allocate savegame buffer");
+    save_p = savebuffer;
 	 
     memcpy (save_p, description, SAVESTRINGSIZE); 
     save_p += SAVESTRINGSIZE; 
@@ -1306,11 +1312,12 @@ void G_DoSaveGame (void)
 	 
     *save_p++ = 0x1d;		// consistancy marker 
 	 
-    length = save_p - savebuffer; 
-    if (length > SAVEGAMESIZE) 
-	I_Error ("Savegame buffer overrun"); 
-    M_WriteFile (name, savebuffer, length); 
-    gameaction = ga_nothing; 
+    length = save_p - savebuffer;
+    if (length > SAVEGAMESIZE)
+	I_Error ("Savegame buffer overrun");
+    M_WriteFile (name, savebuffer, length);
+    free (savebuffer);
+    gameaction = ga_nothing;
     savedescription[0] = 0;		 
 	 
     players[consoleplayer].message = GGSAVED; 

@@ -239,8 +239,13 @@ boolean PIT_CheckLine (line_t* ld)
     // if contacted a special line, add it to the list
     if (ld->special)
     {
-	spechit[numspechit] = ld;
-	numspechit++;
+	// don't overflow the spechit buffer (vanilla wrote past
+	// the 8-entry array and corrupted adjacent globals)
+	if (numspechit < MAXSPECIALCROSS)
+	{
+	    spechit[numspechit] = ld;
+	    numspechit++;
+	}
     }
 
     return true;

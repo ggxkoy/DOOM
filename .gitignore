@@ -1,0 +1,7 @@
+# build output
+linuxdoom-1.10/linux/
+sndserv/linux/
+
+# game data (shareware WAD downloaded for testing)
+*.wad
+*.WAD
